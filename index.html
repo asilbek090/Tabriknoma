@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taklifnoma va tabriknoma yaratish</title>
+<meta name="claude:search" content="O‘zbek tilidagi taklifnoma va tabriknoma yaratuvchi sayt. To‘y, tug‘ilgan kun, Navro‘z, Yangi yil, 8-mart va Ustozlar kuni uchun tayyor matnlar bor; ism, matn, rang, shrift va bezaklarni (naqsh, gul, ramka, yulduz) tanlab, tayyor kartochkani rasm (PNG) qilib saqlash mumkin. Telegram va boshqa ilovalarda yuborish uchun mos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Marcellus&family=Mulish:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF6F5;--ink:#0F2A4A;--muted:#47607a;--gold:#9A6208;--teal:#0E7F7B;--line:#bfd6d4;--on:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C2038;--ink:#EAF3F1;--muted:#9db4c6;--gold:#E6B04A;--teal:#3CC4BE;--line:#2a4766;--on:#0C2038}}
+:root[data-theme="dark"]{--bg:#0C2038;--ink:#EAF3F1;--muted:#9db4c6;--gold:#E6B04A;--teal:#3CC4BE;--line:#2a4766;--on:#0C2038}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.55 Mulish,system-ui,sans-serif}
+h1{font:400 clamp(2rem,6vw,2.8rem)/1.15 Marcellus,Georgia,serif;margin:0}
+header{max-width:64rem;margin:0 auto;padding:2.2rem 1.25rem 0}
+header p{margin:.4rem 0 0;color:var(--muted)}
+.wrap{max-width:64rem;margin:0 auto;padding:1.6rem 1.25rem 3.5rem;display:grid;gap:2rem}
+@media (min-width:56rem){.wrap{grid-template-columns:24rem 1fr;align-items:start}.pv{grid-column:2;grid-row:1;position:sticky;top:1rem}}
+canvas{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.tools{margin-top:1rem;display:flex;flex-wrap:wrap;align-items:center;gap:.9rem}
+.status{color:var(--muted)}
+fieldset{border:0;margin:0 0 1.2rem;padding:0}
+legend,label{display:block;font-weight:600;margin-bottom:.4rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+button{font:inherit;color:var(--ink);cursor:pointer}
+.chip,.btn{padding:.45rem .85rem;border:1px solid var(--teal);background:transparent}
+.chip[aria-pressed="true"],.btn.main{background:var(--teal);color:var(--on)}
+.btn{padding:.75rem 1.4rem;font-weight:600}
+.sw{width:2.6rem;height:2.6rem;border:1px solid var(--line);padding:0}
+.sw[aria-pressed="true"]{outline:3px solid var(--teal);outline-offset:2px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);padding:.6rem .75rem;margin-bottom:1rem}
+textarea{resize:vertical}
+.link{background:none;border:0;padding:0;color:var(--teal);text-decoration:underline}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+<h1>Taklifnoma va tabriknoma yaratish</h1>
+<p>Matn, rang va bezaklarni tanlang, tayyor kartochkani rasm qilib saqlab, istagan odamga yuboring.</p>
+</header>
+<div class="wrap">
+<div class="pv">
+<canvas id="cv" role="img" aria-label="Kartochka ko‘rinishi"></canvas>
+<div class="tools"><button class="btn main" id="save" type="button">Rasmni saqlash</button><span class="status" id="st" role="status"></span></div>
+</div>
+<div>
+<fieldset><legend>Nima yaratamiz</legend><div class="chips" id="pr"></div></fieldset>
+<label for="ti">Sarlavha</label><input id="ti" maxlength="60" autocomplete="off">
+<label for="to">Kimga</label><input id="to" placeholder="Masalan, Madina" maxlength="40" autocomplete="off">
+<label for="ms">Matn</label><textarea id="ms" rows="5" maxlength="300"></textarea>
+<label for="de">Sana va manzil (ixtiyoriy)</label><textarea id="de" rows="2" maxlength="120"></textarea>
+<label for="fr">Kimdan</label><input id="fr" placeholder="Masalan, Jasur va oilasi" maxlength="40" autocomplete="off">
+<p style="margin:-.4rem 0 1.3rem"><button class="link" id="reset" type="button">Tayyor matnlarni qaytarish</button></p>
+<fieldset><legend>Rang</legend><div class="chips" id="th"></div></fieldset>
+<fieldset><legend>Bezaklar (bir nechtasini tanlash mumkin)</legend><div class="chips" id="or"></div></fieldset>
+<fieldset><legend>Shrift</legend><div class="chips" id="ft"></div></fieldset>
+<fieldset><legend>Rasm shakli</legend><div class="chips" id="fm"></div></fieldset>
+</div>
+</div>
+<script>
+(function(){
+var P=[
+{n:"To‘y taklifnomasi",k:"taklifnoma",h:"Hurmatli",f:"mehmon",t:"To‘yimizga taklif qilamiz",m:"Hayotimizdagi eng quvonchli kunni siz bilan baham ko‘rmoqchimiz. Tashrifingiz bizga katta sharaf bo‘ladi.",d:"15-may, soat 18:00\nBayram saroyi, Toshkent"},
+{n:"Tug‘ilgan kun taklifi",k:"taklifnoma",h:"Aziz",f:"do‘stim",t:"Tug‘ilgan kunimga taklif!",m:"Quvonchimni siz bilan bo‘lishmoqchiman. Kelsangiz, bayram yanada yorqin bo‘ladi!",d:"20-yanvar, soat 17:00\nUyimizda"},
+{n:"Tug‘ilgan kun tabrigi",k:"tabriknoma",h:"Aziz",f:"do‘stim",t:"Tug‘ilgan kuningiz muborak!",m:"Sizni tug‘ilgan kuningiz bilan chin qalbimdan tabriklayman! Sizga mustahkam sog‘liq, oilaviy baxt va barcha orzularingiz ushalishini tilayman.",d:""},
+{n:"Navro‘z tabrigi",k:"tabriknoma",h:"Aziz",f:"do‘stim",t:"Navro‘z bayrami muborak!",m:"Bahor bilan uyingizga baraka, dilingizga quvonch kirsin. Dasturxoningiz to‘kin, kunlaringiz yorug‘ bo‘lsin!",d:""},
+{n:"Yangi yil tabrigi",k:"tabriknoma",h:"Aziz",f:"do‘stim",t:"Yangi yil muborak!",m:"Yangi yilda sizga sog‘lik, omad va tinchlik tilayman. Rejalaringiz amalga oshsin, yaqinlaringiz doim yoningizda bo‘lsin!",d:""},
+{n:"8-mart tabrigi",k:"tabriknoma",h:"Aziz",f:"do‘stim",t:"8-mart bayrami bilan!",m:"Sizning mehringiz va g‘amxo‘rligingiz uchun rahmat. Bayram bilan tabriklayman, hayotingiz gulga to‘lsin!",d:""},
+{n:"Ustozlar kuni tabrigi",k:"tabriknoma",h:"Hurmatli",f:"ustoz",t:"Ustozlar kuni muborak!",m:"Bergan bilimingiz va ko‘rsatgan yo‘lingiz uchun chuqur minnatdorchilik bildiraman. Ish faoliyatingizda muvaffaqiyat tilayman!",d:""},
+{n:"Yangi oila tabrigi",k:"tabriknoma",h:"Aziz",f:"do‘stlarim",t:"Yangi oilangiz muborak!",m:"Sizlarga umr bo‘yi bir-biringizga hurmat, sadoqat va mehr tilayman. Hayotingiz baxtga to‘la bo‘lsin!",d:""}];
+var T=[
+{n:"Lojuvard",b:"#0F2A4A",i:"#F2F7F6",a:"#E6B04A",p:"#9fd8d4",x:"#E6B04A"},
+{n:"Anor",b:"#7A1F3D",i:"#FBEFF1",a:"#F2C46D",p:"#F4A9B8",x:"#F2C46D"},
+{n:"Zumrad",b:"#0F4D3F",i:"#EFF8F3",a:"#F0C75E",p:"#8fd6b8",x:"#F0C75E"},
+{n:"Ipak",b:"#F6EFE4",i:"#3A2A1E",a:"#A8641A",p:"#C9A97C",x:"#F6EFE4"}];
+var OR=["Naqsh","Gullar","Ramka","Yulduzlar"],FT=["Marcellus","Cormorant"],FM=["Kvadrat","Vertikal"];
+var FF=["Marcellus,Georgia,serif","'Cormorant Garamond',Georgia,serif"];
+var s={p:0,t:0,o:[0,2],ft:0,fm:0},ed={t:0,m:0,d:0},dl=null;
+var $=function(i){return document.getElementById(i)};
+var cv=$("cv"),c=cv.getContext("2d"),ti=$("ti"),to=$("to"),ms=$("ms"),de=$("de"),fr=$("fr");
+function chips(id,list,key,multi,fn){
+var box=$(id);
+list.forEach(function(x,k){
+var b=document.createElement("button");b.type="button";b.className=fn?"sw":"chip";
+if(fn){fn(b,x)}else b.textContent=typeof x==="string"?x:x.n;
+b.addEventListener("click",function(){
+if(multi){var j=s[key].indexOf(k);j<0?s[key].push(k):s[key].splice(j,1)}else{s[key]=k;if(key==="p")fill(false)}
+draw()});
+box.appendChild(b)})}
+function press(id,key,multi){
+document.querySelectorAll("#"+id+" button").forEach(function(b,k){b.setAttribute("aria-pressed",multi?s[key].indexOf(k)>=0:s[key]===k)})}
+chips("pr",P,"p");
+chips("th",T,"t",false,function(b,x){b.setAttribute("aria-label",x.n+" rangi");b.title=x.n;b.style.background="linear-gradient(135deg,"+x.b+" 50%,"+x.a+" 50%)"});
+chips("or",OR,"o",true);chips("ft",FT,"ft");chips("fm",FM,"fm");
+function fill(force){
+var p=P[s.p];
+if(force||!ed.t)ti.value=p.t;if(force||!ed.m)ms.value=p.m;if(force||!ed.d)de.value=p.d}
+function wrap(txt,w){
+var out=[];
+txt.split("\n").forEach(function(par){
+var ws=par.split(/\s+/).filter(Boolean),ln="";
+if(!ws.length){return}
+ws.forEach(function(wd){var tt=ln?ln+" "+wd:wd;if(c.measureText(tt).width>w&&ln){out.push(ln);ln=wd}else ln=tt});
+out.push(ln)});
+return out}
+function star(x,y,r,n){
+c.beginPath();
+for(var k=0;k<n*2;k++){var a=Math.PI*k/n-Math.PI/2,rr=k%2?r*.3:r;c[k?"lineTo":"moveTo"](x+Math.cos(a)*rr,y+Math.sin(a)*rr)}
+c.closePath();c.fill()}
+function dia(x,y,r){c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r,y);c.lineTo(x,y+r);c.lineTo(x-r,y);c.closePath();c.fill()}
+function rose(x,y,r,col,al){
+c.save();c.translate(x,y);c.fillStyle=col;c.globalAlpha=al;
+for(var k=0;k<8;k++){c.rotate(Math.PI/4);c.beginPath();c.ellipse(0,-r*.62,r*.22,r*.42,0,0,7);c.fill()}
+c.restore()}
+function ornaments(t,W,H){
+var o=s.o;
+if(o.indexOf(0)>=0){
+c.save();c.strokeStyle=t.p;c.globalAlpha=.15;c.lineWidth=2;
+for(var x=0;x<W+90;x+=90)for(var y=0;y<H+90;y+=90){
+c.strokeRect(x+25,y+25,40,40);
+c.save();c.translate(x+45,y+45);c.rotate(Math.PI/4);c.strokeRect(-20,-20,40,40);c.restore();
+c.beginPath();c.arc(x+45,y+45,7,0,7);c.stroke()}
+c.restore()}
+if(o.indexOf(1)>=0){
+[[0,0],[W,0],[0,H],[W,H]].forEach(function(q){
+rose(q[0],q[1],210,t.p,.45);
+rose(q[0]+(q[0]?-120:120),q[1]+(q[1]?-120:120),80,t.a,.7);
+c.fillStyle=t.b;c.globalAlpha=1;c.beginPath();c.arc(q[0],q[1],34,0,7);c.fill()});
+rose(W/2,0,60,t.a,.6);rose(W/2,H,60,t.a,.6)}
+if(o.indexOf(2)>=0){
+c.save();c.strokeStyle=t.a;c.lineWidth=5;c.strokeRect(44,44,W-88,H-88);
+c.lineWidth=2;c.strokeRect(68,68,W-136,H-136);c.fillStyle=t.a;
+[[44,44],[W-44,44],[44,H-44],[W-44,H-44],[W/2,44],[W/2,H-44]].forEach(function(q){c.fillStyle=t.b;c.fillRect(q[0]-18,q[1]-18,36,36);c.fillStyle=t.a;dia(q[0],q[1],17)});
+c.restore()}
+if(o.indexOf(3)>=0){
+var sd=7;function r(){sd=(sd*9301+49297)%233280;return sd/233280}
+c.save();c.globalAlpha=.5;
+for(var k=0;k<40;k++){c.fillStyle=k%3?t.a:t.p;var x2=r()*W,y2=r()*H,z=8+r()*18;
+if(k%4===0){c.beginPath();c.arc(x2,y2,z/3,0,7);c.fill()}else star(x2,y2,z,4)}
+c.restore()}}
+function draw(){
+var t=T[s.t],p=P[s.p],W=1080,H=s.fm?1350:1080,D=FF[s.ft];
+cv.width=W;cv.height=H;
+c.fillStyle=t.b;c.fillRect(0,0,W,H);
+ornaments(t,W,H);
+var pad=s.o.indexOf(2)>=0||s.o.indexOf(1)>=0?330:260,mw=W-2*(s.o.indexOf(2)>=0?190:150);
+var who=to.value.trim()||p.f,fT=ti.value.trim(),fD=de.value.trim(),fF=fr.value.trim();
+var sp=[];
+function add(tx,sz,fam,wt,col,lh,gap){if(tx)sp.push({tx:tx,sz:sz,fam:fam,wt:wt,col:col,lh:lh,gap:gap})}
+add(fT,92,D,"",t.a,1.12,0);
+sp.push({dv:1,gap:30});
+add(p.h+" "+who+",",50,D,"",t.i,1.2,30);
+add(ms.value.trim(),40,"Mulish,sans-serif","",t.i,1.5,20);
+add(fD,44,D,"",t.a,1.35,44);
+add(fF?"Hurmat bilan, "+fF:"",38,"Mulish,sans-serif","600 ",t.a,1.3,50);
+var sc=1,tot;
+for(;sc>.45;sc-=.05){
+tot=0;
+sp.forEach(function(q){
+if(q.dv){q.h=56*sc;tot+=q.gap*sc+q.h;return}
+c.font=q.wt+Math.round(q.sz*sc)+"px "+q.fam;
+q.ln=wrap(q.tx,mw);tot+=q.gap*sc+q.ln.length*q.sz*sc*q.lh});
+if(tot<=H-pad)break}
+var y=(H-tot)/2;
+c.textAlign="center";c.textBaseline="top";
+sp.forEach(function(q){
+y+=q.gap*sc;
+if(q.dv){c.fillStyle=t.a;c.fillRect(W/2-150,y+q.h/2-1,112,2);c.fillRect(W/2+38,y+q.h/2-1,112,2);dia(W/2,y+q.h/2,12);y+=q.h;return}
+c.font=q.wt+Math.round(q.sz*sc)+"px "+q.fam;c.fillStyle=q.col;
+q.ln.forEach(function(l){c.fillText(l,W/2,y);y+=q.sz*sc*q.lh})});
+cv.setAttribute("aria-label",(fT||p.n)+(fF?", "+fF:""));
+press("pr","p");press("th","t");press("or","o",true);press("ft","ft");press("fm","fm")}
+[ti,to,ms,de,fr].forEach(function(e){e.addEventListener("input",function(){if(e===ti)ed.t=1;if(e===ms)ed.m=1;if(e===de)ed.d=1;draw()})});
+$("reset").addEventListener("click",function(){ed={t:0,m:0,d:0};fill(true);draw()});
+function say(x){$("st").textContent=x}
+$("save").addEventListener("click",function(){
+cv.toBlob(function(b){
+if(!b){say("Rasm yaratilmadi");return}
+var u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=P[s.p].k+".png";document.body.appendChild(a);a.click();document.body.removeChild(a);
+setTimeout(function(){URL.revokeObjectURL(u)},4000);say("Rasm yuklab olindi")},"image/png")});
+fill(true);draw();
+Promise.all([document.fonts.load("48px Marcellus"),document.fonts.load("500 48px 'Cormorant Garamond'"),document.fonts.load("40px Mulish"),document.fonts.load("600 40px Mulish")]).then(draw,function(){});
+
+})();
+</script>
+</body>
+</html>
